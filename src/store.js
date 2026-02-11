@@ -1,32 +1,30 @@
-export const initialStore=()=>{
-  return{
-    message: null,
-    todos: [
-      {
-        id: 1,
-        title: "Make the bed",
-        background: null,
-      },
-      {
-        id: 2,
-        title: "Do my homework",
-        background: null,
-      }
-    ]
+export const initialState = {
+  people: [],
+  planets: [],
+  vehicles: [],
+  favorites: []
+};
+
+export const globalReducer = (state, action) => {
+  if (action.type === "set_data") {
+    return {
+      ...state,
+      [action.payload.type]: action.payload.data
+    };
   }
-}
-
-export default function storeReducer(store, action = {}) {
-  switch(action.type){
-    case 'add_task':
-
-      const { id,  color } = action.payload
-
+  if (action.type === "toggle_fav") {
+    const yaExiste = state.favorites.find(f => f.name === action.payload.name);
+    if (yaExiste) {
       return {
-        ...store,
-        todos: store.todos.map((todo) => (todo.id === id ? { ...todo, background: color } : todo))
+        ...state,
+        favorites: state.favorites.filter(f => f.name !== action.payload.name)
       };
-    default:
-      throw Error('Unknown action.');
-  }    
-}
+    } else {
+      return {
+        ...state,
+        favorites: [...state.favorites, action.payload]
+      };
+    }
+  }
+  return state;
+};
